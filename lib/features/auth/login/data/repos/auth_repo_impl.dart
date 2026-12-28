@@ -11,11 +11,23 @@ class AuthRepoImpl implements AuthRepo {
   AuthRepoImpl({required this.supbaseauthService});
 
   @override
-  Future<Either<Failure, void>> resetPassword(String email) {
-    throw UnimplementedError();
+  Future<Either<Failure, void>> resetPassword(String email) async {
+    try {
+      await supbaseauthService.resetPasswordForEmail(email);
+      return const Right(null);
+    } on CustomException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (e) {
+      return Left(ServerFailure('تعذر إرسال رابط إعادة تعيين كلمة المرور'));
+    }
   }
 
   @override
+  Future<Either<Failure, UserEntity?>> getCurrentUser() async {
+    final user = supbaseauthService.currentUser;
+    return Right(user == null ? null : UserModel.fromSupabaseUser(user));
+  }
+
   @override
   Future<Either<Failure, UserEntity>> signInWithEmail(
     String email,
@@ -35,7 +47,14 @@ class AuthRepoImpl implements AuthRepo {
   }
 
   @override
-  Future<Either<Failure, void>> signOut() {
-    throw UnimplementedError();
+  Future<Either<Failure, void>> signOut() async {
+    try {
+      await supbaseauthService.signOut();
+      return const Right(null);
+    } on CustomException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (e) {
+      return Left(ServerFailure('تعذر تسجيل الخروج. يرجى المحاولة مرة أخرى'));
+    }
   }
 }

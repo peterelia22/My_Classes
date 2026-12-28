@@ -35,25 +35,23 @@ class CustomNavigationBar extends StatelessWidget {
               backgroundColor: Colors.transparent,
               indicatorColor: AppColors.primaryColor.withValues(alpha: 0.12),
               elevation: 0,
-              labelTextStyle:
-                  WidgetStateProperty.resolveWith<TextStyle?>((states) {
-                final bool selected = states.contains(
-                  WidgetState.selected,
-                );
+              labelTextStyle: WidgetStateProperty.resolveWith<TextStyle?>((
+                states,
+              ) {
+                final bool selected = states.contains(WidgetState.selected);
                 return (selected
                         ? AppTextStyles.labelMedium
                         : AppTextStyles.labelSmall)
                     .copyWith(
-                  color: selected
-                      ? AppColors.primaryColor
-                      : AppColors.textSecondaryColor,
-                );
+                      color: selected
+                          ? AppColors.primaryColor
+                          : AppColors.textSecondaryColor,
+                    );
               }),
-              iconTheme:
-                  WidgetStateProperty.resolveWith<IconThemeData?>((states) {
-                final bool selected = states.contains(
-                  WidgetState.selected,
-                );
+              iconTheme: WidgetStateProperty.resolveWith<IconThemeData?>((
+                states,
+              ) {
+                final bool selected = states.contains(WidgetState.selected);
                 return IconThemeData(
                   color: selected
                       ? AppColors.primaryColor
@@ -86,6 +84,11 @@ class CustomNavigationBar extends StatelessWidget {
                   icon: Icon(Icons.payment_outlined),
                   selectedIcon: Icon(Icons.payment),
                   label: 'المدفوعات',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.account_circle_outlined),
+                  selectedIcon: Icon(Icons.account_circle),
+                  label: 'الحساب',
                 ),
               ],
             ),

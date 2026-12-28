@@ -63,6 +63,7 @@ Future<void> setupGetIt() async {
       remote: getIt<StudentRemoteDatasource>(),
       local: getIt<StudentLocalDatasource>(),
       network: getIt<NetworkInfo>(),
+      groupRepo: getIt<GroupRepo>(),
     ),
   );
   // Payments

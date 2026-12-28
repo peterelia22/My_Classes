@@ -28,12 +28,38 @@ class GroupRepoImpl implements GroupRepo {
     try {
       if (await network.isConnected) {
         await syncUnsyncedGroups();
-        final groups = await remote.getGroups();
-        final isarGroups = groups
-            .map((e) => GroupIsarModel.fromEntity(e, isSynced: true))
-            .toList();
-        await local.saveGroups(isarGroups);
-        return Right(groups);
+        try {
+          final groups = await remote.getGroups();
+          final localGroups = await local.getGroups();
+          if (groups.isEmpty) {
+            return Right(localGroups.map((e) => e.toEntity()).toList());
+          }
+
+          final groupsById = <String, GroupEntity>{
+            for (final group in groups) group.id: group,
+          };
+          for (final group in localGroups.where((group) => !group.isSynced)) {
+            groupsById.putIfAbsent(group.remoteId, group.toEntity);
+          }
+
+          await local.saveGroups(
+            groups
+                .map((e) => GroupIsarModel.fromEntity(e, isSynced: true))
+                .toList(),
+          );
+          return Right(groupsById.values.toList());
+        } catch (e, stackTrace) {
+          log(
+            'Remote groups fetch failed; falling back to Isar',
+            error: e,
+            stackTrace: stackTrace,
+          );
+          final localGroups = await local.getGroups();
+          if (localGroups.isNotEmpty) {
+            return Right(localGroups.map((e) => e.toEntity()).toList());
+          }
+          rethrow;
+        }
       } else {
         final localGroups = await local.getGroups();
         return Right(localGroups.map((e) => e.toEntity()).toList());

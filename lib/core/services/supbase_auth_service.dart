@@ -5,6 +5,8 @@ import '../errors/exceptions.dart';
 class SupabaseAuthService {
   final _auth = Supabase.instance.client.auth;
 
+  User? get currentUser => _auth.currentUser;
+
   Future<User> signInWithEmailAndPassword({
     required String email,
     required String password,
@@ -42,7 +44,36 @@ class SupabaseAuthService {
   }
 
   bool isUserLoggedIn() {
-    return _auth.currentUser != null;
+    return currentUser != null;
+  }
+
+  Future<void> resetPasswordForEmail(String email) async {
+    try {
+      await _auth.resetPasswordForEmail(email);
+    } on AuthException catch (e) {
+      log(
+        'AuthException in resetPasswordForEmail',
+        error:
+            'code=${e.code}, statusCode=${e.statusCode}, message=${e.message}',
+      );
+      final message = switch (e.code) {
+        'over_email_send_rate_limit' =>
+          'تم طلب روابط كثيرة مؤخرًا. انتظر قليلًا ثم حاول مرة أخرى.',
+        'email_provider_disabled' =>
+          'إرسال البريد معطّل في إعدادات Supabase Auth.',
+        'captcha_failed' =>
+          'تعذر التحقق الأمني لطلب إرسال البريد. راجع إعداد CAPTCHA في Supabase.',
+        _ =>
+          'رفض Supabase إرسال الرابط: ${e.message}'
+              '${e.code == null ? '' : ' (${e.code})'}',
+      };
+      throw CustomException(message: message);
+    } catch (e) {
+      log('Exception in resetPasswordForEmail', error: e);
+      throw CustomException(
+        message: 'تعذر الاتصال بـ Supabase لإرسال الرابط: $e',
+      );
+    }
   }
 
   Future<void> signOut() async {

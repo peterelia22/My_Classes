@@ -7,8 +7,8 @@ abstract class PaymentRepo {
     String studentId,
   );
   Future<Either<Failure, List<PaymentEntity>>> getAllPayments();
-  Future<Either<Failure, void>> addPayment(PaymentEntity payment);
-  Future<Either<Failure, void>> updatePayment(PaymentEntity payment);
+  Future<Either<Failure, bool>> addPayment(PaymentEntity payment);
+  Future<Either<Failure, bool>> updatePayment(PaymentEntity payment);
   Future<Either<Failure, void>> deletePayment(String id);
   Future<Either<Failure, void>> syncUnsyncedPayments();
 }

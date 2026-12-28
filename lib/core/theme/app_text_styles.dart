@@ -126,9 +126,9 @@ class AppTextStyles {
     letterSpacing: 0.4,
   );
 
-  // Quicksand Styles (Alternative Font)
+  // Alternate text styles using the app-wide font.
   static const TextStyle quicksandLarge = TextStyle(
-    fontFamily: 'Quicksand',
+    fontFamily: 'Cairo',
     fontSize: 16,
     fontWeight: FontWeight.w600,
     height: 1.4,
@@ -136,7 +136,7 @@ class AppTextStyles {
   );
 
   static const TextStyle quicksandMedium = TextStyle(
-    fontFamily: 'Quicksand',
+    fontFamily: 'Cairo',
     fontSize: 14,
     fontWeight: FontWeight.w500,
     height: 1.43,
@@ -144,7 +144,7 @@ class AppTextStyles {
   );
 
   static const TextStyle quicksandSmall = TextStyle(
-    fontFamily: 'Quicksand',
+    fontFamily: 'Cairo',
     fontSize: 12,
     fontWeight: FontWeight.w400,
     height: 1.33,

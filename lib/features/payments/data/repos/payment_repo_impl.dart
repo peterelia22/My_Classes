@@ -10,7 +10,6 @@ import 'package:my_classes/features/payments/data/models/payment_isar_model.dart
 import 'package:my_classes/features/payments/data/models/payment_model.dart';
 import 'package:my_classes/features/payments/domain/entities/payment_entity.dart';
 import 'package:my_classes/features/payments/domain/repos/payment_repo.dart';
-import 'package:uuid/uuid.dart';
 
 class PaymentRepoImpl implements PaymentRepo {
   final PaymentRemoteDatasource remote;
@@ -30,13 +29,40 @@ class PaymentRepoImpl implements PaymentRepo {
     try {
       if (await network.isConnected) {
         await syncUnsyncedPayments();
-        final payments = await remote.getPaymentsByStudent(studentId);
-        await local.savePayments(
-          payments
-              .map((e) => PaymentIsarModel.fromEntity(e, isSynced: true))
-              .toList(),
-        );
-        return Right(payments);
+        try {
+          final payments = await remote.getPaymentsByStudent(studentId);
+          final localPayments = await local.getPaymentsByStudent(studentId);
+          if (payments.isEmpty) {
+            return Right(localPayments.map((e) => e.toEntity()).toList());
+          }
+
+          final paymentsById = <String, PaymentEntity>{
+            for (final payment in payments) payment.id: payment,
+          };
+          for (final payment in localPayments.where(
+            (payment) => !payment.isSynced,
+          )) {
+            paymentsById.putIfAbsent(payment.remoteId, payment.toEntity);
+          }
+
+          await local.savePayments(
+            payments
+                .map((e) => PaymentIsarModel.fromEntity(e, isSynced: true))
+                .toList(),
+          );
+          return Right(paymentsById.values.toList());
+        } catch (e, stackTrace) {
+          log(
+            'Remote payments fetch failed; falling back to Isar',
+            error: e,
+            stackTrace: stackTrace,
+          );
+          final localPayments = await local.getPaymentsByStudent(studentId);
+          if (localPayments.isNotEmpty) {
+            return Right(localPayments.map((e) => e.toEntity()).toList());
+          }
+          rethrow;
+        }
       } else {
         final local_ = await local.getPaymentsByStudent(studentId);
         return Right(local_.map((e) => e.toEntity()).toList());
@@ -60,13 +86,40 @@ class PaymentRepoImpl implements PaymentRepo {
     try {
       if (await network.isConnected) {
         await syncUnsyncedPayments();
-        final payments = await remote.getAllPayments();
-        await local.savePayments(
-          payments
-              .map((e) => PaymentIsarModel.fromEntity(e, isSynced: true))
-              .toList(),
-        );
-        return Right(payments);
+        try {
+          final payments = await remote.getAllPayments();
+          final localPayments = await local.getAllPayments();
+          if (payments.isEmpty) {
+            return Right(localPayments.map((e) => e.toEntity()).toList());
+          }
+
+          final paymentsById = <String, PaymentEntity>{
+            for (final payment in payments) payment.id: payment,
+          };
+          for (final payment in localPayments.where(
+            (payment) => !payment.isSynced,
+          )) {
+            paymentsById.putIfAbsent(payment.remoteId, payment.toEntity);
+          }
+
+          await local.savePayments(
+            payments
+                .map((e) => PaymentIsarModel.fromEntity(e, isSynced: true))
+                .toList(),
+          );
+          return Right(paymentsById.values.toList());
+        } catch (e, stackTrace) {
+          log(
+            'Remote payments fetch failed; falling back to Isar',
+            error: e,
+            stackTrace: stackTrace,
+          );
+          final localPayments = await local.getAllPayments();
+          if (localPayments.isNotEmpty) {
+            return Right(localPayments.map((e) => e.toEntity()).toList());
+          }
+          rethrow;
+        }
       } else {
         final local_ = await local.getAllPayments();
         return Right(local_.map((e) => e.toEntity()).toList());
@@ -82,24 +135,26 @@ class PaymentRepoImpl implements PaymentRepo {
   }
 
   @override
-  Future<Either<Failure, void>> addPayment(PaymentEntity payment) async {
+  Future<Either<Failure, bool>> addPayment(PaymentEntity payment) async {
     try {
-      final isarModel = PaymentIsarModel.fromEntity(payment, isSynced: false)
-        ..remoteId = const Uuid().v4();
+      final isarModel = PaymentIsarModel.fromEntity(payment, isSynced: false);
       await local.savePayment(isarModel);
 
       if (await network.isConnected) {
-        await remote.addPayment(PaymentModel.fromEntity(payment));
-        isarModel.isSynced = true;
-        await local.savePayment(isarModel);
+        try {
+          await remote.addPayment(PaymentModel.fromEntity(payment));
+          isarModel.isSynced = true;
+          await local.savePayment(isarModel);
+          return const Right(true);
+        } on CustomException catch (e) {
+          if (!e.isNetworkError) rethrow;
+        } on SocketException {
+          // Keep the locally saved payment pending synchronization.
+        }
       }
-      return const Right(null);
+      return const Right(false);
     } on CustomException catch (e) {
       return Left(ServerFailure(e.message));
-    } on SocketException {
-      return Left(
-        ServerFailure('تم الحفظ محلياً وسيتم المزامنة عند عودة الإنترنت'),
-      );
     } catch (e, s) {
       log('PaymentRepoImpl.addPayment failed', error: e, stackTrace: s);
       return Left(ServerFailure('حدث خطأ أثناء إضافة الدفعة'));
@@ -107,23 +162,26 @@ class PaymentRepoImpl implements PaymentRepo {
   }
 
   @override
-  Future<Either<Failure, void>> updatePayment(PaymentEntity payment) async {
+  Future<Either<Failure, bool>> updatePayment(PaymentEntity payment) async {
     try {
       final isarModel = PaymentIsarModel.fromEntity(payment, isSynced: false);
       await local.savePayment(isarModel);
 
       if (await network.isConnected) {
-        await remote.updatePayment(PaymentModel.fromEntity(payment));
-        isarModel.isSynced = true;
-        await local.savePayment(isarModel);
+        try {
+          await remote.updatePayment(PaymentModel.fromEntity(payment));
+          isarModel.isSynced = true;
+          await local.savePayment(isarModel);
+          return const Right(true);
+        } on CustomException catch (e) {
+          if (!e.isNetworkError) rethrow;
+        } on SocketException {
+          // Keep the locally saved payment pending synchronization.
+        }
       }
-      return const Right(null);
+      return const Right(false);
     } on CustomException catch (e) {
       return Left(ServerFailure(e.message));
-    } on SocketException {
-      return Left(
-        ServerFailure('تم التعديل محلياً وسيتم المزامنة عند عودة الإنترنت'),
-      );
     } catch (e, s) {
       log('PaymentRepoImpl.updatePayment failed', error: e, stackTrace: s);
       return Left(ServerFailure('حدث خطأ أثناء تعديل الدفعة'));

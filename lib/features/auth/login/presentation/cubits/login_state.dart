@@ -17,3 +17,13 @@ final class LoginFailure extends LoginState {
 
   LoginFailure({required this.errorMessage});
 }
+
+final class PasswordResetLoading extends LoginState {}
+
+final class PasswordResetSuccess extends LoginState {}
+
+final class PasswordResetFailure extends LoginState {
+  final String errorMessage;
+
+  PasswordResetFailure({required this.errorMessage});
+}

@@ -15,6 +15,7 @@ class PaymentRemoteDatasource {
       );
       return (data as List).map((e) => PaymentModel.fromJson(e)).toList();
     } catch (e) {
+      if (e is CustomException) rethrow;
       throw CustomException(message: e.toString());
     }
   }
@@ -24,14 +25,20 @@ class PaymentRemoteDatasource {
       final data = await db.getData(path: BackendEndpoints.payments);
       return (data as List).map((e) => PaymentModel.fromJson(e)).toList();
     } catch (e) {
+      if (e is CustomException) rethrow;
       throw CustomException(message: e.toString());
     }
   }
 
   Future<void> addPayment(PaymentModel payment) async {
     try {
-      await db.addData(path: BackendEndpoints.payments, data: payment.toMap(), documentId: payment.id);
+      await db.addData(
+        path: BackendEndpoints.payments,
+        data: payment.toMap(),
+        documentId: payment.id,
+      );
     } catch (e) {
+      if (e is CustomException) rethrow;
       throw CustomException(message: e.toString());
     }
   }
@@ -44,6 +51,7 @@ class PaymentRemoteDatasource {
         data: payment.toMap(),
       );
     } catch (e) {
+      if (e is CustomException) rethrow;
       throw CustomException(message: e.toString());
     }
   }
@@ -52,6 +60,7 @@ class PaymentRemoteDatasource {
     try {
       await db.deleteData(path: BackendEndpoints.payments, documentId: id);
     } catch (e) {
+      if (e is CustomException) rethrow;
       throw CustomException(message: e.toString());
     }
   }

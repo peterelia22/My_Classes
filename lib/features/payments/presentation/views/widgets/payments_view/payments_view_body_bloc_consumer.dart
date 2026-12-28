@@ -30,8 +30,10 @@ class PaymentsViewBodyBlocConsumer extends StatelessWidget {
         } else if (state is PaymentActionSuccess) {
           buildSnackBar(
             context: context,
-            title: 'نجح',
-            message: 'تم تحديث حالة الدفع بنجاح',
+            title: state.isSynced ? 'نجح' : 'تم محليًا',
+            message: state.isSynced
+                ? 'تم تحديث حالة الدفع بنجاح'
+                : 'تم الحفظ محلياً وسيتم المزامنة عند عودة الإنترنت',
             contentType: ContentType.success,
           );
         }

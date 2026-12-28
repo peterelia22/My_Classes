@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_classes/core/network/network_listener_service.dart';
-import 'package:my_classes/core/services/shared_preferences_service.dart';
 import 'package:my_classes/core/services/supbase_service.dart';
 import 'package:my_classes/core/services/custom_bloc_observer.dart';
 import 'package:my_classes/features/splash/presentation/splash_view.dart';
@@ -37,7 +36,6 @@ void main() async {
   getIt<NetworkListenerService>().startListening();
 
   Bloc.observer = CustomBlocObserver();
-  await SharedPreferencesSingleton.init();
   runApp(const MyClasses());
 }
 
@@ -48,6 +46,7 @@ class MyClasses extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       theme: ThemeData(
+        fontFamily: 'Cairo',
         // brightness: Brightness.light,
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primaryColor),
         scaffoldBackgroundColor: Colors.white,

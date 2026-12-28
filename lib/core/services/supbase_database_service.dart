@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/errors/exceptions.dart';
 import 'database_sevice.dart';
@@ -18,7 +21,7 @@ class SupabaseDatabaseService implements DatabaseService {
         await _client.from(path).insert(data);
       }
     } catch (e) {
-      throw CustomException(message: e.toString());
+      throw _toCustomException(e);
     }
   }
 
@@ -32,9 +35,15 @@ class SupabaseDatabaseService implements DatabaseService {
       if (documentId != null) {
         return await _client.from(path).select().eq('id', documentId).single();
       }
-      return await _client.from(path).select();
+      var request = _client.from(path).select();
+      if (query != null) {
+        for (final entry in query.entries) {
+          request = request.eq(entry.key, entry.value);
+        }
+      }
+      return await request;
     } catch (e) {
-      throw CustomException(message: e.toString());
+      throw _toCustomException(e);
     }
   }
 
@@ -51,7 +60,7 @@ class SupabaseDatabaseService implements DatabaseService {
           .maybeSingle();
       return data != null;
     } catch (e) {
-      throw CustomException(message: e.toString());
+      throw _toCustomException(e);
     }
   }
 
@@ -64,7 +73,7 @@ class SupabaseDatabaseService implements DatabaseService {
     try {
       await _client.from(path).update(data).eq('id', documentId);
     } catch (e) {
-      throw CustomException(message: e.toString());
+      throw _toCustomException(e);
     }
   }
 
@@ -76,7 +85,7 @@ class SupabaseDatabaseService implements DatabaseService {
     try {
       await _client.from(path).delete().eq('id', documentId);
     } catch (e) {
-      throw CustomException(message: e.toString());
+      throw _toCustomException(e);
     }
   }
 
@@ -86,5 +95,20 @@ class SupabaseDatabaseService implements DatabaseService {
         .from(path)
         .stream(primaryKey: ['id'])
         .map((data) => data.toList());
+  }
+
+  CustomException _toCustomException(Object error) {
+    if (error is PostgrestException && error.code == '42501') {
+      return CustomException(
+        message:
+            'رفضت قاعدة البيانات العملية بسبب سياسة الأمان RLS. '
+            'تحقق من صلاحيات المستخدم على الجدول.',
+      );
+    }
+
+    return CustomException(
+      message: error.toString(),
+      isNetworkError: error is SocketException || error is http.ClientException,
+    );
   }
 }

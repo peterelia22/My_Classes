@@ -18,10 +18,19 @@ class LoginViewBody extends StatefulWidget {
 
 class _LoginViewBodyState extends State<LoginViewBody> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final GlobalKey<FormFieldState<String>> emailFieldKey =
+      GlobalKey<FormFieldState<String>>();
+  final TextEditingController emailController = TextEditingController();
   AutovalidateMode autovalidateMode = AutovalidateMode.disabled;
 
   late String email;
   late String password;
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +64,8 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                 ),
                 const SizedBox(height: 32),
                 CustomTextField(
+                  formFieldKey: emailFieldKey,
+                  controller: emailController,
                   onSaved: (value) {
                     email = value!.trim();
                   },
@@ -70,7 +81,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                   labelText: 'البريد الإلكتروني',
                   hintText: 'example@mail.com',
                   obscureText: false,
-                  keyboardType: TextInputType.text,
+                  keyboardType: TextInputType.emailAddress,
                 ),
                 const SizedBox(height: 16),
                 CustomPasswordField(
@@ -82,7 +93,13 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      if (emailFieldKey.currentState?.validate() ?? false) {
+                        context.read<LoginCubit>().resetPassword(
+                          emailController.text.trim(),
+                        );
+                      }
+                    },
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.primaryColor,
                       textStyle: AppTextStyles.labelLarge.copyWith(

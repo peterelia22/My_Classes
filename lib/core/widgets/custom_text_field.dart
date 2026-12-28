@@ -17,6 +17,8 @@ class CustomTextField extends StatelessWidget {
     this.validator,
     this.maxLines = 1,
     this.initialValue,
+    this.controller,
+    this.formFieldKey,
   });
   final String labelText;
   final String hintText;
@@ -27,6 +29,8 @@ class CustomTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final int maxLines;
   final String? initialValue;
+  final TextEditingController? controller;
+  final GlobalKey<FormFieldState<String>>? formFieldKey;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +64,9 @@ class CustomTextField extends StatelessWidget {
                 ),
               ),
               TextFormField(
-                initialValue: initialValue,
+                key: formFieldKey,
+                controller: controller,
+                initialValue: controller == null ? initialValue : null,
                 validator:
                     validator ??
                     (value) {

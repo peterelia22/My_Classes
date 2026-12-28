@@ -16,7 +16,11 @@ final class PaymentsFailure extends PaymentsState {
   PaymentsFailure({required this.errorMessage});
 }
 
-final class PaymentActionSuccess extends PaymentsState {}
+final class PaymentActionSuccess extends PaymentsState {
+  final bool isSynced;
+
+  PaymentActionSuccess({required this.isSynced});
+}
 
 final class PaymentDeleteSuccess extends PaymentsState {}
 

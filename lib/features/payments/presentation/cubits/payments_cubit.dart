@@ -34,23 +34,29 @@ class PaymentsCubit extends Cubit<PaymentsState> {
   Future<void> addPayment(PaymentEntity payment) async {
     emit(PaymentsLoading());
     final result = await paymentRepo.addPayment(payment);
-    result.fold((f) => emit(PaymentActionFailure(errorMessage: f.message)), (
-      _,
-    ) async {
-      await getAllPayments();
-      emit(PaymentActionSuccess());
-    });
+    await result.fold<Future<void>>(
+      (failure) async {
+        emit(PaymentActionFailure(errorMessage: failure.message));
+      },
+      (isSynced) async {
+        await getAllPayments();
+        emit(PaymentActionSuccess(isSynced: isSynced));
+      },
+    );
   }
 
   Future<void> updatePayment(PaymentEntity payment) async {
     emit(PaymentsLoading());
     final result = await paymentRepo.updatePayment(payment);
-    result.fold((f) => emit(PaymentActionFailure(errorMessage: f.message)), (
-      _,
-    ) async {
-      await getAllPayments();
-      emit(PaymentActionSuccess());
-    });
+    await result.fold<Future<void>>(
+      (failure) async {
+        emit(PaymentActionFailure(errorMessage: failure.message));
+      },
+      (isSynced) async {
+        await getAllPayments();
+        emit(PaymentActionSuccess(isSynced: isSynced));
+      },
+    );
   }
 
   Future<void> deletePayment(String id) async {

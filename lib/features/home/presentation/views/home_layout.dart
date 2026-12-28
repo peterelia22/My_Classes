@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:my_classes/core/widgets/custom_progress_hud.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+import 'package:my_classes/core/theme/app_colors.dart';
 import 'package:my_classes/features/groups/presentation/cubits/groups_cubit.dart';
 import 'package:my_classes/features/groups/presentation/cubits/groups_state.dart';
 import 'widgets/weekly_calendar/weekly_calendar_widget.dart';
@@ -16,13 +17,8 @@ class HomeLayout extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: BlocBuilder<GroupsCubit, GroupsState>(
             builder: (context, state) {
-              if (state is GroupsLoading) {
-                return const Center(
-                  child: CustomProgressHud(
-                    isLoading: true,
-                    child: SizedBox.shrink(),
-                  ),
-                );
+              if (state is GroupsInitial || state is GroupsLoading) {
+                return const _HomeSkeleton();
               }
               if (state is GroupsSuccess) {
                 return WeeklyCalendarWidget(groups: state.groups);
@@ -34,10 +30,95 @@ class HomeLayout extends StatelessWidget {
                   groups: context.read<GroupsCubit>().currentGroups,
                 );
               }
-              return const SizedBox();
+              if (state is GroupsFailure) {
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(state.errorMessage),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        onPressed: () =>
+                            context.read<GroupsCubit>().getGroups(),
+                        child: const Text('إعادة المحاولة'),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              return const _HomeSkeleton();
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _HomeSkeleton extends StatelessWidget {
+  const _HomeSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeletonizer(
+      enabled: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [Text('جدول الأسبوع'), Text('8 مجموعات')],
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceColor,
+                border: Border.all(color: AppColors.borderColor),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: List.generate(
+                    7,
+                    (index) => SizedBox(
+                      width: 100,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Column(
+                          children: [
+                            const Text('الأحد'),
+                            const Divider(),
+                            const SizedBox(height: 16),
+                            Container(
+                              height: 56,
+                              decoration: BoxDecoration(
+                                color: AppColors.sessionBgColors[index],
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              height: 56,
+                              decoration: BoxDecoration(
+                                color:
+                                    AppColors.sessionBgColors[(index + 1) %
+                                        AppColors.sessionBgColors.length],
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

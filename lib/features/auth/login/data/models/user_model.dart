@@ -5,7 +5,7 @@ class UserModel extends UserEntity {
   const UserModel({required super.uId, required super.email});
 
   factory UserModel.fromSupabaseUser(User user) {
-    return UserModel(uId: user.id, email: user.email!);
+    return UserModel(uId: user.id, email: user.email ?? '');
   }
 
   factory UserModel.fromJson(Map<String, dynamic> json) {

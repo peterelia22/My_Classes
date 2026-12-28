@@ -8,6 +8,8 @@ abstract class AuthRepo {
     String password,
   );
 
+  Future<Either<Failure, UserEntity?>> getCurrentUser();
+
   Future<Either<Failure, void>> resetPassword(String email);
 
   Future<Either<Failure, void>> signOut();

@@ -47,7 +47,9 @@ class DayTimeRow extends StatelessWidget {
             items: AppConstants.timeSlots,
             onSaved: onTimeSaved,
             validator: timeValidator,
-            value: initialTime,
+            value: initialTime == null
+                ? null
+                : AppConstants.normalizeLegacyTime(initialTime!),
           ),
         ),
       ],

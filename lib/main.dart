@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,6 +14,7 @@ import 'package:my_classes/firebase_options.dart';
 import 'package:my_classes/generated/l10n.dart';
 import 'core/helpers/on_generate_routes.dart';
 import 'core/services/get_it_service.dart';
+import 'core/services/class_reminder_service.dart';
 import 'core/theme/app_colors.dart';
 
 void main() async {
@@ -37,6 +40,26 @@ void main() async {
 
   Bloc.observer = CustomBlocObserver();
   runApp(const MyClasses());
+  unawaited(_startClassReminders());
+}
+
+Future<void> _startClassReminders() async {
+  final reminderService = getIt<ClassReminderService>();
+  try {
+    await reminderService.start();
+    const showTestNotification = bool.fromEnvironment(
+      'TEST_LOCAL_NOTIFICATION',
+    );
+    if (kDebugMode && showTestNotification) {
+      await reminderService.showTestNotification();
+    }
+  } catch (error, stackTrace) {
+    log(
+      'Class reminder service initialization failed',
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
 }
 
 class MyClasses extends StatelessWidget {

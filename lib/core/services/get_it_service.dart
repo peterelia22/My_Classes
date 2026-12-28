@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:my_classes/core/network/network_info.dart';
 import 'package:my_classes/core/services/isar_service.dart';
+import 'package:my_classes/core/services/class_reminder_service.dart';
 import 'package:my_classes/core/services/supbase_auth_service.dart';
 import 'package:my_classes/core/services/supbase_database_service.dart';
 import 'package:my_classes/features/auth/login/data/repos/auth_repo_impl.dart';
@@ -27,6 +28,9 @@ Future<void> setupGetIt() async {
   final isarService = IsarService();
   await isarService.init();
   getIt.registerSingleton<IsarService>(isarService);
+  getIt.registerSingleton<ClassReminderService>(
+    ClassReminderService(isarService: getIt<IsarService>()),
+  );
   getIt.registerSingleton<SupabaseAuthService>(SupabaseAuthService());
   getIt.registerSingleton<SupabaseDatabaseService>(SupabaseDatabaseService());
   getIt.registerSingleton<NetworkInfo>(NetworkInfoImpl());

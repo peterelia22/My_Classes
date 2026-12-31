@@ -5,7 +5,6 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
   connectivity_plus
-  firebase_core
   flutter_timezone
   isar_flutter_libs
   url_launcher_windows

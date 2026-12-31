@@ -23,11 +23,13 @@ import '../../features/students/domain/repos/student_repo.dart';
 
 final getIt = GetIt.instance;
 
-Future<void> setupGetIt() async {
+Future<void> setupGetIt({IsarService? isarService}) async {
   // Services
-  final isarService = IsarService();
-  await isarService.init();
-  getIt.registerSingleton<IsarService>(isarService);
+  final storage = isarService ?? IsarService();
+  if (isarService == null) {
+    await storage.init();
+  }
+  getIt.registerSingleton<IsarService>(storage);
   getIt.registerSingleton<ClassReminderService>(
     ClassReminderService(isarService: getIt<IsarService>()),
   );

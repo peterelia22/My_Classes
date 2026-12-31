@@ -69,7 +69,8 @@ class SupabaseAuthService {
     } catch (e) {
       log('Exception in resetPasswordForEmail', error: e);
       throw CustomException(
-        message: 'تعذر الاتصال بالخدمة لإرسال الرابط. تحقق من اتصالك وحاول مرة أخرى.',
+        message:
+            'تعذر الاتصال بالخدمة لإرسال الرابط. تحقق من اتصالك وحاول مرة أخرى.',
       );
     }
   }

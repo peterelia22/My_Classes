@@ -1,16 +1,15 @@
 import 'dart:async';
 import 'dart:developer';
 
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_classes/core/network/network_listener_service.dart';
+import 'package:my_classes/core/services/isar_service.dart';
 import 'package:my_classes/core/services/supbase_service.dart';
 import 'package:my_classes/core/services/custom_bloc_observer.dart';
 import 'package:my_classes/features/splash/presentation/splash_view.dart';
-import 'package:my_classes/firebase_options.dart';
 import 'package:my_classes/generated/l10n.dart';
 import 'core/helpers/on_generate_routes.dart';
 import 'core/services/get_it_service.dart';
@@ -19,6 +18,8 @@ import 'core/theme/app_colors.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final isarService = IsarService();
+  final isarInitialization = isarService.init();
   try {
     await SupabaseService.init();
     log('Supabase initialized');
@@ -26,15 +27,8 @@ void main() async {
     log('Error initializing Supabase: ${e.toString()}');
     // TODO
   }
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    log('Firebase initialized');
-  } catch (e) {
-    log('Error initializing Firebase: ${e.toString()}');
-  }
-  await setupGetIt();
+  await isarInitialization;
+  await setupGetIt(isarService: isarService);
 
   getIt<NetworkListenerService>().startListening();
 

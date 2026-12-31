@@ -19,9 +19,7 @@ class StudentLocalDatasource {
 
   Future<void> saveStudents(List<StudentIsarModel> students) async {
     await isarService.isar.writeTxn(() async {
-      for (final student in students) {
-        await isarService.isar.studentIsarModels.putByRemoteId(student);
-      }
+      await isarService.isar.studentIsarModels.putAllByRemoteId(students);
     });
   }
 

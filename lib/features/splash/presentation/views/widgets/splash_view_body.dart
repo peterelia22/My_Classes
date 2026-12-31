@@ -17,6 +17,8 @@ class SplashViewBody extends StatefulWidget {
 
 class _SplashViewBodyState extends State<SplashViewBody>
     with SingleTickerProviderStateMixin {
+  static const _splashDuration = Duration(milliseconds: 800);
+
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
@@ -26,7 +28,7 @@ class _SplashViewBodyState extends State<SplashViewBody>
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 1500),
+      duration: _splashDuration,
       vsync: this,
     );
 
@@ -41,8 +43,7 @@ class _SplashViewBodyState extends State<SplashViewBody>
 
     _animationController.forward();
 
-    // Navigate after 3 seconds
-    _navigationTimer = Timer(const Duration(seconds: 3), () {
+    _navigationTimer = Timer(_splashDuration, () {
       if (mounted) {
         getIt<SupabaseAuthService>().isUserLoggedIn()
             ? Navigator.pushReplacementNamed(context, AppShell.routeName)

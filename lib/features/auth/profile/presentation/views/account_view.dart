@@ -40,7 +40,10 @@ class _AccountViewBody extends StatelessWidget {
           _ => null,
         };
         return Scaffold(
-          appBar: AppBar(title: const Text('الحساب')),
+          appBar: AppBar(
+            automaticallyImplyLeading: false,
+            title: const Text('الحساب'),
+          ),
           body: Skeletonizer(
             enabled: state is AccountLoading || state is AccountSigningOut,
             child: user == null

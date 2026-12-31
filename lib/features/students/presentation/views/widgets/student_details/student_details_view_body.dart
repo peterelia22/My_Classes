@@ -16,7 +16,6 @@ class StudentDetailsViewBody extends StatelessWidget {
 
   const StudentDetailsViewBody({super.key, required this.student});
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -58,8 +57,10 @@ class StudentDetailsViewBody extends StatelessWidget {
                 AppDeleteConfirmationDialog.show(
                   context: context,
                   title: 'حذف الطالب',
-                  content: 'هل أنت متأكد من رغبتك في حذف الطالب "${student.name}"؟ لا يمكن التراجع عن هذا الإجراء.',
-                  onDelete: () => context.read<StudentsCubit>().deleteStudent(student.id),
+                  content:
+                      'هل أنت متأكد من رغبتك في حذف الطالب "${student.name}"؟ لا يمكن التراجع عن هذا الإجراء.',
+                  onDelete: () =>
+                      context.read<StudentsCubit>().deleteStudent(student.id),
                 );
               },
             ),

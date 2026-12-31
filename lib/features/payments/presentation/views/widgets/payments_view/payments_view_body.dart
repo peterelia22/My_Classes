@@ -4,6 +4,7 @@ import 'package:my_classes/core/constants/app_constants.dart';
 import 'package:my_classes/core/theme/app_colors.dart';
 import 'package:my_classes/core/theme/app_text_styles.dart';
 import 'package:my_classes/features/groups/presentation/cubits/groups_cubit.dart';
+import 'package:my_classes/features/payments/domain/entities/payment_entity.dart';
 import 'package:my_classes/features/students/presentation/cubits/students_cubit.dart';
 import 'package:my_classes/features/payments/presentation/cubits/payments_cubit.dart';
 import 'payment_item_card.dart';
@@ -38,6 +39,15 @@ class _PaymentsViewBodyState extends State<PaymentsViewBody> {
     final students = context.watch<StudentsCubit>().currentStudents;
     final payments = context.watch<PaymentsCubit>().currentPayments;
 
+    final groupsById = {for (final group in groups) group.id: group};
+    final paymentsByStudentAndMonth = <(String, String), PaymentEntity>{};
+    for (final payment in payments) {
+      paymentsByStudentAndMonth.putIfAbsent((
+        payment.studentId,
+        payment.month,
+      ), () => payment);
+    }
+
     final filteredStudents = students.where((s) {
       if (selectedGroupId != null && s.groupId != selectedGroupId) return false;
       return true;
@@ -47,10 +57,9 @@ class _PaymentsViewBodyState extends State<PaymentsViewBody> {
     int notPaidCount = 0;
 
     final studentPaymentData = filteredStudents.map((student) {
-      final existingPayment = payments
-          .where((p) => p.studentId == student.id && p.month == selectedMonth)
-          .firstOrNull;
-      final group = groups.where((g) => g.id == student.groupId).firstOrNull;
+      final existingPayment =
+          paymentsByStudentAndMonth[(student.id, selectedMonth)];
+      final group = groupsById[student.groupId];
       final isPaid = existingPayment?.isPaid ?? false;
 
       if (isPaid) {

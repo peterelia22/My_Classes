@@ -25,9 +25,7 @@ class PaymentLocalDatasource {
 
   Future<void> savePayments(List<PaymentIsarModel> payments) async {
     await isarService.isar.writeTxn(() async {
-      for (final p in payments) {
-        await isarService.isar.paymentIsarModels.putByRemoteId(p);
-      }
+      await isarService.isar.paymentIsarModels.putAllByRemoteId(payments);
     });
   }
 

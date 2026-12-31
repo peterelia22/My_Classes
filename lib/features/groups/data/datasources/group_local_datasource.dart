@@ -22,9 +22,7 @@ class GroupLocalDatasource {
 
   Future<void> saveGroups(List<GroupIsarModel> groups) async {
     await isarService.isar.writeTxn(() async {
-      for (final group in groups) {
-        await isarService.isar.groupIsarModels.putByRemoteId(group);
-      }
+      await isarService.isar.groupIsarModels.putAllByRemoteId(groups);
     });
   }
 

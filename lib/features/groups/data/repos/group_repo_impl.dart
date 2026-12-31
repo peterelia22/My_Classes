@@ -94,7 +94,7 @@ class GroupRepoImpl implements GroupRepo {
 
       return const Right(null);
     } on CustomException catch (e) {
-      return Left(ServerFailure('${e.message}'));
+      return Left(ServerFailure(e.message));
     } on SocketException {
       return Left(
         ServerFailure('تم الحفظ محلياً وسيتم المزامنة عند عودة الإنترنت'),

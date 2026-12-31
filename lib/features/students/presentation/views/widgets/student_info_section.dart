@@ -64,8 +64,9 @@ class StudentInfoSection extends StatelessWidget {
           keyboardType: TextInputType.emailAddress,
           onSaved: onEmailSaved,
           validator: (v) {
-            if (v == null || v.trim().isEmpty)
+            if (v == null || v.trim().isEmpty) {
               return 'يرجى إدخال البريد الإلكتروني';
+            }
             if (!v.contains('@')) return 'يرجى إدخال بريد إلكتروني صحيح';
             return null;
           },

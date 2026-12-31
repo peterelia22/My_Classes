@@ -6,7 +6,6 @@ import '../../../../../../core/theme/app_text_styles.dart';
 import '../../../../../../core/widgets/app_delete_confirmation_dialog.dart';
 import '../../../../../../core/widgets/app_details_actions_row.dart';
 import '../../../../../../core/widgets/app_details_header_card.dart';
-import '../../../../../groups/presentation/cubits/groups_cubit.dart';
 import '../../../../domain/entities/student_entity.dart';
 import '../../../cubits/students_cubit.dart';
 import '../student_bottom_sheet.dart';

@@ -25,7 +25,9 @@ class CalendarLegend extends StatelessWidget {
                 color: AppColors.sessionBgColors[ci],
                 borderRadius: BorderRadius.circular(3),
                 border: Border.all(
-                  color: AppColors.sessionSubTextColors[ci].withOpacity(0.4),
+                  color: AppColors.sessionSubTextColors[ci].withValues(
+                    alpha: 0.4,
+                  ),
                   width: 0.5,
                 ),
               ),

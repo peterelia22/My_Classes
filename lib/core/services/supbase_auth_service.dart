@@ -60,18 +60,16 @@ class SupabaseAuthService {
         'over_email_send_rate_limit' =>
           'تم طلب روابط كثيرة مؤخرًا. انتظر قليلًا ثم حاول مرة أخرى.',
         'email_provider_disabled' =>
-          'إرسال البريد معطّل في إعدادات Supabase Auth.',
+          'إرسال البريد الإلكتروني متوقف في إعدادات تسجيل الدخول.',
         'captcha_failed' =>
-          'تعذر التحقق الأمني لطلب إرسال البريد. راجع إعداد CAPTCHA في Supabase.',
-        _ =>
-          'رفض Supabase إرسال الرابط: ${e.message}'
-              '${e.code == null ? '' : ' (${e.code})'}',
+          'تعذر إكمال التحقق الأمني لطلب إرسال البريد الإلكتروني. يرجى المحاولة لاحقًا.',
+        _ => 'تعذر إرسال رابط إعادة تعيين كلمة المرور. يرجى المحاولة لاحقًا.',
       };
       throw CustomException(message: message);
     } catch (e) {
       log('Exception in resetPasswordForEmail', error: e);
       throw CustomException(
-        message: 'تعذر الاتصال بـ Supabase لإرسال الرابط: $e',
+        message: 'تعذر الاتصال بالخدمة لإرسال الرابط. تحقق من اتصالك وحاول مرة أخرى.',
       );
     }
   }
@@ -81,7 +79,9 @@ class SupabaseAuthService {
       await _auth.signOut();
     } catch (e) {
       log('Exception in signOut: ${e.toString()}');
-      throw CustomException(message: 'SIGN_OUT_ERROR');
+      throw CustomException(
+        message: 'تعذر تسجيل الخروج. يرجى المحاولة مرة أخرى.',
+      );
     }
   }
 }

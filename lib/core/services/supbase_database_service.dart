@@ -101,13 +101,13 @@ class SupabaseDatabaseService implements DatabaseService {
     if (error is PostgrestException && error.code == '42501') {
       return CustomException(
         message:
-            'رفضت قاعدة البيانات العملية بسبب سياسة الأمان RLS. '
+            'رفضت قاعدة البيانات العملية بسبب سياسة أمان الصفوف. '
             'تحقق من صلاحيات المستخدم على الجدول.',
       );
     }
 
     return CustomException(
-      message: error.toString(),
+      message: 'تعذر إتمام العملية. يرجى المحاولة مرة أخرى.',
       isNetworkError: error is SocketException || error is http.ClientException,
     );
   }

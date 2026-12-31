@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:my_classes/core/services/get_it_service.dart';
 import 'package:my_classes/core/services/supbase_auth_service.dart';
@@ -18,6 +20,7 @@ class _SplashViewBodyState extends State<SplashViewBody>
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
+  late Timer _navigationTimer;
 
   @override
   void initState() {
@@ -39,7 +42,7 @@ class _SplashViewBodyState extends State<SplashViewBody>
     _animationController.forward();
 
     // Navigate after 3 seconds
-    Future.delayed(const Duration(seconds: 3), () {
+    _navigationTimer = Timer(const Duration(seconds: 3), () {
       if (mounted) {
         getIt<SupabaseAuthService>().isUserLoggedIn()
             ? Navigator.pushReplacementNamed(context, AppShell.routeName)
@@ -50,6 +53,7 @@ class _SplashViewBodyState extends State<SplashViewBody>
 
   @override
   void dispose() {
+    _navigationTimer.cancel();
     _animationController.dispose();
     super.dispose();
   }
@@ -119,7 +123,7 @@ class _SplashViewBodyState extends State<SplashViewBody>
                       'My Classes',
                       style: AppTextStyles.quicksandMedium.copyWith(
                         fontSize: 16,
-                        color: AppColors.textLightColor.withOpacity(0.9),
+                        color: AppColors.textLightColor.withValues(alpha: 0.9),
                         letterSpacing: 1.5,
                       ),
                     ),

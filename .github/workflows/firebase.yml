@@ -24,7 +24,9 @@ jobs:
 
       # 3. Setup Android SDK
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
       # 4. Accept licenses
       - name: Accept Android licenses

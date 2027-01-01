@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_classes/core/theme/app_colors.dart';
 import 'payment_summary_card.dart';
 
 class PaymentsSummaryCards extends StatelessWidget {
@@ -19,7 +20,7 @@ class PaymentsSummaryCards extends StatelessWidget {
           child: PaymentSummaryCard(
             title: 'دفعوا',
             count: paidCount,
-            color: Colors.green,
+            color: AppColors.paidColor,
             icon: Icons.check_circle_outline,
           ),
         ),
@@ -28,7 +29,7 @@ class PaymentsSummaryCards extends StatelessWidget {
           child: PaymentSummaryCard(
             title: 'لم يدفعوا',
             count: notPaidCount,
-            color: Colors.redAccent,
+            color: AppColors.unpaidColor,
             icon: Icons.cancel_outlined,
           ),
         ),

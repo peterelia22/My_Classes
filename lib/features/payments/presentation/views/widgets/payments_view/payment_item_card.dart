@@ -56,10 +56,11 @@ class PaymentItemCard extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: isPaid ? Colors.green.withAlpha(26) : Colors.redAccent.withAlpha(26),
+                color: (isPaid ? AppColors.paidColor : AppColors.unpaidColor)
+                    .withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: isPaid ? Colors.green : Colors.redAccent,
+                  color: isPaid ? AppColors.paidColor : AppColors.unpaidColor,
                   width: 1,
                 ),
               ),
@@ -67,14 +68,16 @@ class PaymentItemCard extends StatelessWidget {
                 children: [
                   Icon(
                     isPaid ? Icons.check_circle : Icons.cancel,
-                    color: isPaid ? Colors.green : Colors.redAccent,
+                    color: isPaid ? AppColors.paidColor : AppColors.unpaidColor,
                     size: 18,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     isPaid ? 'دفع' : 'لم يدفع',
                     style: AppTextStyles.labelLarge.copyWith(
-                      color: isPaid ? Colors.green : Colors.redAccent,
+                      color: isPaid
+                          ? AppColors.paidColor
+                          : AppColors.unpaidColor,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

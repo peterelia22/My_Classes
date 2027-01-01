@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../../core/constants/app_constants.dart';
 import '../../../../../../core/theme/app_colors.dart';
 import '../../../../../../core/theme/app_text_styles.dart';
 import '../../../../../../core/widgets/app_card.dart';
@@ -28,13 +29,15 @@ class GroupDetailsScheduleCard extends StatelessWidget {
               DetailRow(
                 icon: Icons.calendar_today,
                 label: 'اليوم الأول',
-                value: '${group.day1} في ${group.time1}',
+                value:
+                    '${group.day1} في ${AppConstants.formatTimeForDisplay(group.time1)}',
               ),
               const Divider(color: AppColors.dividerColor, height: 24),
               DetailRow(
                 icon: Icons.calendar_today,
                 label: 'اليوم الثاني',
-                value: '${group.day2} في ${group.time2}',
+                value:
+                    '${group.day2} في ${AppConstants.formatTimeForDisplay(group.time2)}',
               ),
               const Divider(color: AppColors.dividerColor, height: 24),
               DetailRow(

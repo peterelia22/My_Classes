@@ -5,10 +5,18 @@ import 'package:my_classes/features/groups/domain/entities/group_entity.dart';
 
 void main() {
   group('ClassReminderSchedule', () {
-    test('offers 24-hour times and places reminders 30 minutes early', () {
-      expect(AppConstants.timeSlots.first, '07:00');
-      expect(AppConstants.timeSlots.last, '22:30');
+    test('offers 12-hour labels and places reminders 30 minutes early', () {
+      expect(AppConstants.timeSlots.first, '7:00 ص');
+      expect(AppConstants.timeSlots.last, '10:30 م');
       expect(AppConstants.timeSlots, hasLength(32));
+      expect(
+        AppConstants.timeSlotToStorage(AppConstants.timeSlots.first),
+        '07:00',
+      );
+      expect(
+        AppConstants.timeSlotToStorage(AppConstants.timeSlots.last),
+        '22:30',
+      );
       expect(ClassReminderSchedule.reminderMinutes(8 * 60 + 30), 8 * 60);
     });
 

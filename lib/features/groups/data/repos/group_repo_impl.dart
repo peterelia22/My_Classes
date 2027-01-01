@@ -16,6 +16,7 @@ class GroupRepoImpl implements GroupRepo {
   final GroupRemoteDatasource remote;
   final GroupLocalDatasource local;
   final NetworkInfo network;
+  Future<Either<Failure, void>>? _groupSync;
 
   GroupRepoImpl({
     required this.remote,
@@ -153,7 +154,13 @@ class GroupRepoImpl implements GroupRepo {
   }
 
   @override
-  Future<Either<Failure, void>> syncUnsyncedGroups() async {
+  Future<Either<Failure, void>> syncUnsyncedGroups() {
+    return _groupSync ??= _performGroupSync().whenComplete(() {
+      _groupSync = null;
+    });
+  }
+
+  Future<Either<Failure, void>> _performGroupSync() async {
     try {
       if (await network.isConnected) {
         final unsyncedGroups = await local.getUnsyncedGroups();
@@ -179,5 +186,21 @@ class GroupRepoImpl implements GroupRepo {
       log('خطأ أثناء المزامنة تلقائياً', error: e, stackTrace: stackTrace);
       return Left(ServerFailure('فشلت عملية المزامنة التلقائية'));
     }
+  }
+
+  @override
+  Future<bool> ensureGroupExists(String id) async {
+    if (!await network.isConnected) return false;
+    if (await remote.groupExists(id)) return true;
+
+    final localGroup = await local.getGroupByRemoteId(id);
+    if (localGroup == null) return false;
+
+    await remote.addGroup(
+      GroupModel.fromEntity(localGroup.toEntity(), id: localGroup.remoteId),
+    );
+    localGroup.isSynced = true;
+    await local.saveGroup(localGroup);
+    return true;
   }
 }

@@ -10,16 +10,20 @@ import 'package:my_classes/features/payments/data/models/payment_isar_model.dart
 import 'package:my_classes/features/payments/data/models/payment_model.dart';
 import 'package:my_classes/features/payments/domain/entities/payment_entity.dart';
 import 'package:my_classes/features/payments/domain/repos/payment_repo.dart';
+import 'package:my_classes/features/students/domain/repos/student_repo.dart';
 
 class PaymentRepoImpl implements PaymentRepo {
   final PaymentRemoteDatasource remote;
   final PaymentLocalDatasource local;
   final NetworkInfo network;
+  final StudentRepo studentRepo;
+  Future<Either<Failure, void>>? _paymentSync;
 
   PaymentRepoImpl({
     required this.remote,
     required this.local,
     required this.network,
+    required this.studentRepo,
   });
 
   @override
@@ -141,6 +145,9 @@ class PaymentRepoImpl implements PaymentRepo {
       await local.savePayment(isarModel);
 
       if (await network.isConnected) {
+        final studentsSynced = await studentRepo.syncUnsyncedStudents();
+        if (studentsSynced.isLeft()) return const Right(false);
+
         try {
           await remote.addPayment(PaymentModel.fromEntity(payment));
           isarModel.isSynced = true;
@@ -168,6 +175,9 @@ class PaymentRepoImpl implements PaymentRepo {
       await local.savePayment(isarModel);
 
       if (await network.isConnected) {
+        final studentsSynced = await studentRepo.syncUnsyncedStudents();
+        if (studentsSynced.isLeft()) return const Right(false);
+
         try {
           await remote.updatePayment(PaymentModel.fromEntity(payment));
           isarModel.isSynced = true;
@@ -209,9 +219,21 @@ class PaymentRepoImpl implements PaymentRepo {
   }
 
   @override
-  Future<Either<Failure, void>> syncUnsyncedPayments() async {
+  Future<Either<Failure, void>> syncUnsyncedPayments() {
+    return _paymentSync ??= _performPaymentSync().whenComplete(() {
+      _paymentSync = null;
+    });
+  }
+
+  Future<Either<Failure, void>> _performPaymentSync() async {
     try {
       if (await network.isConnected) {
+        final studentsSynced = await studentRepo.syncUnsyncedStudents();
+        if (studentsSynced.isLeft()) {
+          log('Payment sync skipped because student sync did not complete');
+          return Left(ServerFailure('تعذرت مزامنة الطلاب قبل المدفوعات'));
+        }
+
         final unsynced = await local.getUnsyncedPayments();
         if (unsynced.isEmpty) return const Right(null);
 

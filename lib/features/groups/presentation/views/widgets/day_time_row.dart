@@ -45,11 +45,13 @@ class DayTimeRow extends StatelessWidget {
             labelText: timeLabel,
             hintText: 'اختر الوقت',
             items: AppConstants.timeSlots,
-            onSaved: onTimeSaved,
+            onSaved: (value) => onTimeSaved(
+              value == null ? null : AppConstants.timeSlotToStorage(value),
+            ),
             validator: timeValidator,
             value: initialTime == null
                 ? null
-                : AppConstants.normalizeLegacyTime(initialTime!),
+                : AppConstants.formatTimeForDisplay(initialTime!),
           ),
         ),
       ],

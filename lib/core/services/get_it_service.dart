@@ -64,18 +64,19 @@ Future<void> setupGetIt({IsarService? isarService}) async {
   getIt.registerSingleton<StudentRemoteDatasource>(
     StudentRemoteDatasource(db: getIt<SupabaseDatabaseService>()),
   );
+  getIt.registerSingleton<PaymentLocalDatasource>(
+    PaymentLocalDatasource(isarService: getIt<IsarService>()),
+  );
   getIt.registerSingleton<StudentRepo>(
     StudentRepoImpl(
       remote: getIt<StudentRemoteDatasource>(),
       local: getIt<StudentLocalDatasource>(),
+      paymentLocal: getIt<PaymentLocalDatasource>(),
       network: getIt<NetworkInfo>(),
       groupRepo: getIt<GroupRepo>(),
     ),
   );
   // Payments
-  getIt.registerSingleton<PaymentLocalDatasource>(
-    PaymentLocalDatasource(isarService: getIt<IsarService>()),
-  );
   getIt.registerSingleton<PaymentRemoteDatasource>(
     PaymentRemoteDatasource(db: getIt<SupabaseDatabaseService>()),
   );
@@ -84,13 +85,13 @@ Future<void> setupGetIt({IsarService? isarService}) async {
       remote: getIt<PaymentRemoteDatasource>(),
       local: getIt<PaymentLocalDatasource>(),
       network: getIt<NetworkInfo>(),
+      studentRepo: getIt<StudentRepo>(),
     ),
   );
   // Network Listener
   getIt.registerSingleton<NetworkListenerService>(
     NetworkListenerService(
       networkInfo: getIt<NetworkInfo>(),
-      groupRepo: getIt<GroupRepo>(),
       studentRepo: getIt<StudentRepo>(),
       paymentRepo: getIt<PaymentRepo>(),
     ),

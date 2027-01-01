@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_classes/core/widgets/time_range_label.dart';
 import 'package:my_classes/core/theme/app_text_styles.dart';
 
 import 'calendar_utils.dart';
@@ -24,12 +25,11 @@ class SessionCard extends StatelessWidget {
           Text(
             session.groupName,
             style: AppTextStyles.titleSmall.copyWith(color: session.textColor),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 2),
-          Text(
-            '${session.time} — ${CalendarUtils.endTime(session.time, session.duration)}',
+          TimeRangeLabel(
+            startTime: session.time,
+            endTime: CalendarUtils.endTime(session.time, session.duration),
             style: AppTextStyles.labelSmall.copyWith(
               color: session.subTextColor,
             ),

@@ -77,14 +77,10 @@ abstract class ClassReminderSchedule {
   }
 
   static int? _timeToMinutes(String value) {
-    final normalizedTime = AppConstants.normalizeLegacyTime(value);
-    final match = RegExp(r'^(\d{1,2}):([0-5]\d)$').firstMatch(normalizedTime);
-    if (match == null) return null;
-
-    var hour = int.parse(match.group(1)!);
-    final minute = int.parse(match.group(2)!);
-    if (hour < 1 || hour > 22) return null;
-
-    return hour * 60 + minute;
+    final minutes = AppConstants.timeToMinutes(value);
+    if (minutes == null || minutes ~/ 60 < 1 || minutes ~/ 60 > 22) {
+      return null;
+    }
+    return minutes;
   }
 }

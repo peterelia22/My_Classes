@@ -16,25 +16,86 @@ import 'core/services/get_it_service.dart';
 import 'core/services/class_reminder_service.dart';
 import 'core/theme/app_colors.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  final isarService = IsarService();
-  final isarInitialization = isarService.init();
-  try {
-    await SupabaseService.init();
-    log('Supabase initialized');
-  } on Exception catch (e) {
-    log('Error initializing Supabase: ${e.toString()}');
-    // TODO
-  }
-  await isarInitialization;
-  await setupGetIt(isarService: isarService);
-
-  getIt<NetworkListenerService>().startListening();
-
   Bloc.observer = CustomBlocObserver();
-  runApp(const MyClasses());
-  unawaited(_startClassReminders());
+  runApp(const _AppBootstrap());
+}
+
+class _AppBootstrap extends StatefulWidget {
+  const _AppBootstrap();
+
+  @override
+  State<_AppBootstrap> createState() => _AppBootstrapState();
+}
+
+class _AppBootstrapState extends State<_AppBootstrap> {
+  bool _isReady = false;
+  bool _isInitializing = false;
+  Object? _initializationError;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_initialize());
+  }
+
+  Future<void> _initialize() async {
+    if (_isInitializing) return;
+    setState(() {
+      _isInitializing = true;
+      _initializationError = null;
+    });
+
+    final isarService = IsarService();
+    try {
+      await Future.wait<void>([SupabaseService.init(), isarService.init()]);
+      log('Supabase initialized');
+      await setupGetIt(isarService: isarService);
+      getIt<NetworkListenerService>().startListening();
+
+      if (!mounted) return;
+      setState(() => _isReady = true);
+      unawaited(_startClassReminders());
+    } catch (error, stackTrace) {
+      log('App initialization failed', error: error, stackTrace: stackTrace);
+      if (mounted) {
+        setState(() => _initializationError = error);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isInitializing = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isReady) return const MyClasses();
+
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      locale: const Locale('ar'),
+      home: Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(
+          child: _initializationError == null
+              ? const CircularProgressIndicator(color: AppColors.primaryColor)
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('تعذر تجهيز التطبيق'),
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      onPressed: _isInitializing ? null : _initialize,
+                      child: const Text('إعادة المحاولة'),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
 }
 
 Future<void> _startClassReminders() async {

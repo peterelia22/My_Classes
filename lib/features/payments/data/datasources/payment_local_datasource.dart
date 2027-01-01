@@ -29,6 +29,21 @@ class PaymentLocalDatasource {
     });
   }
 
+  Future<void> reassignStudentId(String oldId, String newId) async {
+    if (oldId == newId) return;
+
+    await isarService.isar.writeTxn(() async {
+      final payments = await isarService.isar.paymentIsarModels
+          .filter()
+          .studentIdEqualTo(oldId)
+          .findAll();
+      for (final payment in payments) {
+        payment.studentId = newId;
+      }
+      await isarService.isar.paymentIsarModels.putAllByRemoteId(payments);
+    });
+  }
+
   Future<void> deletePayment(String remoteId) async {
     await isarService.isar.writeTxn(() async {
       await isarService.isar.paymentIsarModels

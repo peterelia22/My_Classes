@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:my_classes/core/constants/app_constants.dart';
 import 'package:my_classes/core/theme/app_colors.dart';
 import 'package:my_classes/core/theme/app_text_styles.dart';
 import 'package:my_classes/core/widgets/app_card.dart';
@@ -56,7 +57,7 @@ class GroupCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        '${group.day1} ${group.time1} — ${group.day2} ${group.time2}',
+                        '${group.day1} ${AppConstants.formatTimeForDisplay(group.time1)} — ${group.day2} ${AppConstants.formatTimeForDisplay(group.time2)}',
                         style: AppTextStyles.labelSmall.copyWith(
                           color: AppColors.textSecondaryColor,
                         ),

@@ -36,7 +36,7 @@ abstract class AppColors {
   static const Color presentColor = Color(0xFF4CAF50);
   static const Color absentColor = Color(0xFFF44336);
   static const Color paidColor = Color(0xFF4CAF50);
-  static const Color unpaidColor = Color(0xFFFF9800);
+  static const Color unpaidColor = errorColor;
 
   // Attendance specific
   static const Color checkInColor = Color(0xFF00BCD4);

@@ -30,4 +30,8 @@ class GroupRemoteDatasource {
   Future<void> deleteGroup(String id) async {
     await db.deleteData(path: BackendEndpoints.groups, documentId: id);
   }
+
+  Future<bool> groupExists(String id) {
+    return db.checksIfDataExists(path: BackendEndpoints.groups, documentId: id);
+  }
 }

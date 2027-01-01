@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:my_classes/core/errors/exceptions.dart';
 import 'package:my_classes/core/errors/failures.dart';
 import 'package:my_classes/core/network/network_info.dart';
+import 'package:my_classes/features/payments/data/datasources/payment_local_datasource.dart';
 import 'package:my_classes/features/students/data/datasources/student_local_datasource.dart';
 import 'package:my_classes/features/students/data/datasources/student_remote_datasource.dart';
 import 'package:my_classes/features/students/data/models/student_isar_model.dart';
@@ -16,12 +17,15 @@ import 'package:uuid/uuid.dart';
 class StudentRepoImpl implements StudentRepo {
   final StudentRemoteDatasource remote;
   final StudentLocalDatasource local;
+  final PaymentLocalDatasource paymentLocal;
   final NetworkInfo network;
   final GroupRepo groupRepo;
+  Future<Either<Failure, void>>? _studentSync;
 
   StudentRepoImpl({
     required this.remote,
     required this.local,
+    required this.paymentLocal,
     required this.network,
     required this.groupRepo,
   });
@@ -41,7 +45,11 @@ class StudentRepoImpl implements StudentRepo {
         if (!groupsSynced) {
           return Left(ServerFailure('تعذرت مزامنة المجموعات قبل إضافة الطالب'));
         }
-        isarModel.remoteId = await remote.addStudent(
+        if (!await groupRepo.ensureGroupExists(student.groupId)) {
+          return Left(ServerFailure('المجموعة المرتبطة بالطالب غير موجودة'));
+        }
+        final localStudentId = isarModel.remoteId;
+        final remoteStudentId = await remote.addStudent(
           name: student.name,
           email: student.email,
           password: password,
@@ -49,6 +57,8 @@ class StudentRepoImpl implements StudentRepo {
           gradeLevel: student.gradeLevel,
           phone: student.phone,
         );
+        await paymentLocal.reassignStudentId(localStudentId, remoteStudentId);
+        isarModel.remoteId = remoteStudentId;
         isarModel.isSynced = true;
         await local.saveStudent(isarModel);
       }
@@ -76,6 +86,9 @@ class StudentRepoImpl implements StudentRepo {
       await local.saveStudent(isarModel);
 
       if (await network.isConnected) {
+        if (!await groupRepo.ensureGroupExists(student.groupId)) {
+          return Left(ServerFailure('المجموعة المرتبطة بالطالب غير موجودة'));
+        }
         await remote.updateStudent(StudentModel.fromEntity(student));
         isarModel.isSynced = true;
         await local.saveStudent(isarModel);
@@ -122,7 +135,13 @@ class StudentRepoImpl implements StudentRepo {
   }
 
   @override
-  Future<Either<Failure, void>> syncUnsyncedStudents() async {
+  Future<Either<Failure, void>> syncUnsyncedStudents() {
+    return _studentSync ??= _performStudentSync().whenComplete(() {
+      _studentSync = null;
+    });
+  }
+
+  Future<Either<Failure, void>> _performStudentSync() async {
     try {
       if (await network.isConnected) {
         if (!await _syncGroupsBeforeStudents()) {
@@ -133,9 +152,21 @@ class StudentRepoImpl implements StudentRepo {
         final unsynced = await local.getUnsyncedStudents();
         if (unsynced.isEmpty) return const Right(null);
 
+        final ensuredGroupIds = <String>{};
         for (final isarModel in unsynced) {
           try {
-            isarModel.remoteId = await remote.addStudent(
+            if (!ensuredGroupIds.contains(isarModel.groupId)) {
+              if (!await groupRepo.ensureGroupExists(isarModel.groupId)) {
+                log(
+                  'Cannot sync student ${isarModel.remoteId}: '
+                  'group ${isarModel.groupId} is missing locally and remotely',
+                );
+                continue;
+              }
+              ensuredGroupIds.add(isarModel.groupId);
+            }
+            final localStudentId = isarModel.remoteId;
+            final remoteStudentId = await remote.addStudent(
               name: isarModel.name,
               email: isarModel.email,
               password: isarModel.tempPassword ?? '',
@@ -143,6 +174,11 @@ class StudentRepoImpl implements StudentRepo {
               gradeLevel: isarModel.gradeLevel,
               phone: isarModel.phone,
             );
+            await paymentLocal.reassignStudentId(
+              localStudentId,
+              remoteStudentId,
+            );
+            isarModel.remoteId = remoteStudentId;
             isarModel.isSynced = true;
             await local.saveStudent(isarModel);
           } catch (e, stackTrace) {

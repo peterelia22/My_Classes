@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:isar/isar.dart';
+import 'package:my_classes/core/constants/app_constants.dart';
 import 'package:my_classes/core/services/class_reminder_schedule.dart';
 import 'package:my_classes/core/services/isar_service.dart';
 import 'package:my_classes/features/groups/data/models/group_isar_model.dart';
@@ -209,7 +210,8 @@ class ClassReminderService {
     return reminderDate;
   }
 
-  String _formatTime(int minutes) =>
-      '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
-      '${(minutes % 60).toString().padLeft(2, '0')}';
+  String _formatTime(int minutes) => AppConstants.formatTimeForDisplay(
+    '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
+    '${(minutes % 60).toString().padLeft(2, '0')}',
+  );
 }

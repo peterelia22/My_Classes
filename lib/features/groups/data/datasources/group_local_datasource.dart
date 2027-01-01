@@ -16,6 +16,10 @@ class GroupLocalDatasource {
     return await isarService.isar.groupIsarModels.where().findAll();
   }
 
+  Future<GroupIsarModel?> getGroupByRemoteId(String remoteId) {
+    return isarService.isar.groupIsarModels.getByRemoteId(remoteId);
+  }
+
   Future<void> saveGroup(GroupIsarModel group) async {
     await upsertGroup(group);
   }

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:my_classes/core/theme/app_colors.dart';
+import 'package:my_classes/features/groups/domain/entities/group_entity.dart';
 import 'package:my_classes/features/groups/presentation/cubits/groups_cubit.dart';
 import 'package:my_classes/features/groups/presentation/cubits/groups_state.dart';
+import 'widgets/today_schedule_widget.dart';
 import 'widgets/weekly_calendar/weekly_calendar_widget.dart';
 
 class HomeLayout extends StatelessWidget {
@@ -21,12 +23,12 @@ class HomeLayout extends StatelessWidget {
                 return const _HomeSkeleton();
               }
               if (state is GroupsSuccess) {
-                return WeeklyCalendarWidget(groups: state.groups);
+                return _HomeContent(groups: state.groups);
               }
               if (state is GroupActionSuccess ||
                   state is GroupActionFailure ||
                   state is GroupDeleteSuccess) {
-                return WeeklyCalendarWidget(
+                return _HomeContent(
                   groups: context.read<GroupsCubit>().currentGroups,
                 );
               }
@@ -50,6 +52,26 @@ class HomeLayout extends StatelessWidget {
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _HomeContent extends StatelessWidget {
+  const _HomeContent({required this.groups});
+
+  final List<GroupEntity> groups;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TodayScheduleWidget(groups: groups),
+          const SizedBox(height: 20),
+          WeeklyCalendarWidget(groups: groups),
+        ],
       ),
     );
   }

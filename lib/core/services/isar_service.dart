@@ -10,12 +10,10 @@ class IsarService {
 
   Future<void> init() async {
     final dir = await getApplicationDocumentsDirectory();
-    isar = await Isar.open([
-      GroupIsarModelSchema,
-      StudentIsarModelSchema,
-      // SessionIsarModelSchema,
-      // AttendanceIsarModelSchema,
-      PaymentIsarModelSchema,
-    ], directory: dir.path);
+    isar = await Isar.open(
+      [GroupIsarModelSchema, StudentIsarModelSchema, PaymentIsarModelSchema],
+      directory: dir.path,
+      inspector: false,
+    );
   }
 }
